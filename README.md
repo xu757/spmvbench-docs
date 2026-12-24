@@ -64,4 +64,4 @@ spmvbench-docs/
 | STREAM 带宽实测（Roofline 天花板） | ✅ 见 `logs/stream-a.md`：Copy 25.2 GB/s / Triad 21.4 GB/s |
 | M1–M5 矩阵与 manifest | ⏳ 待 `scripts/gen_matrix.py` 产出后提交 `data/manifest.json` |
 | 全网格测量与原始数据 | ⏳ 待 `bench.py` 产出 `results/raw.csv`、`summary.csv` |
-| 图表与报告 | ⏳ 待产出 |
+| 图表与报告 | 🔶 报告第 1、2 节初稿已起草（`report/draft_a.md`）；图与第 4、5 节待数据 |
