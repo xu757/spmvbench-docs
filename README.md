@@ -47,6 +47,7 @@ spmvbench-docs/
 │   ├── env-a.md               # 测量机环境快照
 │   ├── stream-a.md            # STREAM 带宽实测（Roofline 带宽天花板）
 │   ├── peak-a.md              # 双精度 FMA 计算峰值实测（Roofline 计算天花板）
+│   ├── isa-a.md               # L0–L4 目标文件汇编指令核验（ISA 证据）
 │   └── 2026-12-24-day0.md     # Day 0 进展记录
 ├── data/                      # manifest.json（矩阵规格），.mtx 大文件不入库
 ├── results/                   # raw.csv / summary.csv（原始测量数据）
@@ -65,6 +66,7 @@ spmvbench-docs/
 | 数据来源说明 / 环境快照 | ✅ 见 `docs/data-sources.md`、`logs/env-a.md` |
 | STREAM 带宽实测（Roofline 带宽天花板） | ✅ 见 `logs/stream-a.md`：Copy 25.2 GB/s / Triad 21.4 GB/s |
 | FMA 计算峰值实测（Roofline 计算天花板） | ✅ 见 `logs/peak-a.md`：AVX2 单线程 70.4 Gflops / 24 线程约 0.91 Tflops，拐点约 36–43 flop/byte |
+| 内核 ISA 指令核验 | ✅ 见 `logs/isa-a.md`：L0 纯标量、L2/ELL/SELL 含 gather+FMA、L1/L3 仅 128-bit SLP、BCSR 无 FMA |
 | M1–M5 矩阵与 manifest | ⏳ 待 `scripts/gen_matrix.py` 产出后提交 `data/manifest.json` |
 | 全网格测量与原始数据 | ⏳ 待 `bench.py` 产出 `results/raw.csv`、`summary.csv` |
-| 图表与报告 | 🔶 报告第 1、2 节初稿已起草（`report/draft_a.md`）；图与第 4、5 节待数据 |
+| 图表与报告 | 🔶 报告第 1、2 节初稿 + 第 4、5 节分析骨架已起草（`report/draft_a.md` v0.3）；图表与数值待 `raw.csv` 回填 |
