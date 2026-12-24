@@ -61,6 +61,7 @@ spmvbench-docs/
 | L4（ELL / SELL-C / BCSR） | ✅ 已推送核心仓库 |
 | 最终实施方案 | ✅ `docs/project-plan.docx` |
 | 数据来源说明 / 环境快照 | ✅ 见 `docs/data-sources.md`、`logs/env-a.md` |
+| STREAM 带宽实测（Roofline 天花板） | ✅ 见 `logs/stream-a.md`：Copy 25.2 GB/s / Triad 21.4 GB/s |
 | M1–M5 矩阵与 manifest | ⏳ 待 `scripts/gen_matrix.py` 产出后提交 `data/manifest.json` |
 | 全网格测量与原始数据 | ⏳ 待 `bench.py` 产出 `results/raw.csv`、`summary.csv` |
 | 图表与报告 | ⏳ 待产出 |

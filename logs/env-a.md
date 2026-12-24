@@ -10,7 +10,7 @@
 | CPU | Intel Core i7-14650HX，16 核 24 线程（8 P 核 + 8 E 核） |
 | 缓存 | L2 24 MB，L3 30 MB |
 | 指令集 | 支持 AVX2 / FMA；**不支持 AVX-512**（SIMD 按 256 位、4×double 设计） |
-| 内存 | 16 GB DDR5-5600 单条（Samsung），单通道理论带宽 44.8 GB/s（待 STREAM 实测） |
+| 内存 | 16 GB DDR5-5600 单条（Samsung），单通道理论带宽 44.8 GB/s；STREAM 实测 Copy 25.2 GB/s、Triad 21.4 GB/s（见 `stream-a.md`） |
 | 核显 | Intel UHD Graphics（本项目不使用 GPU） |
 | 操作系统 | Windows 11 家庭版 中文版（build 26300） |
 
@@ -45,5 +45,6 @@
 
 ## 待补
 
-- [ ] STREAM 实测内存带宽（Roofline 带宽天花板）
+- [x] STREAM 实测内存带宽（Roofline 带宽天花板）：`logs/stream-a.md`，Copy 25.2 GB/s / Triad 21.4 GB/s
+- [ ] 计算峰值（FMA）天花板估算
 - [ ] 角色 B 自身机器的环境（若 B 在自机跑脚本；`logs/env-b.md`）
