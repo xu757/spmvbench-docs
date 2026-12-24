@@ -1,0 +1,9 @@
+# generated inputs (large; reproducible by scripts/gen_matrix.py)
+/data/*.mtx
+
+# python / editor / OS noise
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+~$*

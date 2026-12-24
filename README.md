@@ -1,0 +1,66 @@
+# spmvbench-docs — 资料仓库
+
+课程设计「计算机组成与体系结构 · SpMV / CSR 稀疏矩阵向量乘优化」的**资料仓库**：文档、方案、数据来源、实验日志、原始测量数据、图表与报告草稿。
+
+| 仓库 | 地址 | 用途 |
+|---|---|---|
+| 上游原始仓库（fork 来源） | https://github.com/jamtrott/spmvbench | 课程选题对应的开源项目（GPL-3.0） |
+| 核心仓库（fork） | https://github.com/xu757/spmvbench | 代码、实验与复现脚本（C 内核 + Python 脚本） |
+| 资料仓库（本仓库） | https://github.com/xu757/spmvbench-docs | 文档、资料、数据来源、实验日志、原始数据与图表 |
+
+## 两仓分工（课程要求：两个 Git 仓库）
+
+| 内容 | 所在位置 | 说明 |
+|---|---|---|
+| C 内核、驱动、测试、构建 | 核心仓库 `include/` `src/` `tools/` `tests/` `Makefile` | L0–L3 与 L4（ELL / SELL-C / BCSR） |
+| 实验与复现脚本 | 核心仓库 `scripts/` | `gen_matrix.py`、`bench.py`、`plot_results.py` |
+| 方案与文档 | 资料仓库 `docs/` | 选题记录、最终实施方案、数据来源 |
+| 实验日志 | 资料仓库 `logs/` | 环境快照、逐日进展 |
+| 矩阵 manifest 与原始测量数据 | 资料仓库 `data/` `results/` | `manifest.json`、`raw.csv`、`summary.csv` |
+| 图表 | 资料仓库 `figures/` | 加速比、线程扩展、Roofline |
+| 报告 | 资料仓库 `report/` | 草稿与终稿（最终 PDF 另行提交） |
+
+> 核心仓库是上游仓库的 fork，因此它必然包含上游全部原始文件（`csrspmv.c` 等）与我方新增代码；上游原有文件未作修改，改动集中在 `include/`、`src/`、`tools/`、`tests/`、`scripts/`、`Makefile` 与 `README.additions.md`。
+
+## 报告「仓库信息」栏填写值
+
+| 报告栏目 | 填写内容 |
+|---|---|
+| 上游原始仓库（fork 来源） | `https://github.com/jamtrott/spmvbench` |
+| 核心仓库（代码 + commit 历史） | `https://github.com/xu757/spmvbench` |
+| 资料仓库（文档 / 资料 / 日志） | `https://github.com/xu757/spmvbench-docs` |
+| 向上游 PR | 无（本课设不将 PR 列为主计划；若后续提交再补链接） |
+
+三个仓库一律 public，评分结束后方可转私有。
+
+## 目录结构
+
+```text
+spmvbench-docs/
+├── README.md                  # 本文件：仓库导航与填写口径
+├── docs/
+│   ├── project-plan.docx      # 最终实施方案（v2.0）
+│   ├── upstream-selection.md  # 上游仓库筛选与实测记录
+│   ├── data-sources.md        # 数据与输入来源（出处、版本、许可）
+│   └── collaboration.md       # 分工与协作约定
+├── logs/
+│   ├── env-a.md               # 测量机环境快照
+│   └── 2026-12-24-day0.md     # Day 0 进展记录
+├── data/                      # manifest.json（矩阵规格），.mtx 大文件不入库
+├── results/                   # raw.csv / summary.csv（原始测量数据）
+├── figures/                   # 三张结果图（PNG）
+└── report/                    # 报告草稿、终稿与图注
+```
+
+## 当前状态
+
+| 项 | 状态 |
+|---|---|
+| 上游选定与 fork | ✅ 2026-12-24 |
+| L0–L3 内核 + `spmv_driver` + 单元测试 | ✅ 已推送核心仓库 |
+| L4（ELL / SELL-C / BCSR） | ✅ 已推送核心仓库 |
+| 最终实施方案 | ✅ `docs/project-plan.docx` |
+| 数据来源说明 / 环境快照 | ✅ 见 `docs/data-sources.md`、`logs/env-a.md` |
+| M1–M5 矩阵与 manifest | ⏳ 待 `scripts/gen_matrix.py` 产出后提交 `data/manifest.json` |
+| 全网格测量与原始数据 | ⏳ 待 `bench.py` 产出 `results/raw.csv`、`summary.csv` |
+| 图表与报告 | ⏳ 待产出 |
