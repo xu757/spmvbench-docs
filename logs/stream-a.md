@@ -35,4 +35,4 @@
 
 - 自检：`bw_stream --self-test` 输出 `SELF-TEST PASS`（a=15, b=3, c=4 的手算校验）。
 - 正式 Roofline 图中的带宽天花板采用本次实测值；若后续调整电源模式或重跑，以新记录的 JSON 为准并更新本文件。
-- 计算峰值（FMA）天花板尚待用微基准或按 CPU 规格估算后补充。
+- 计算峰值（FMA）天花板已由 `tools/cpu_peak` 实测补齐，见 `logs/peak-a.md`（AVX2 单线程 70.4 Gflops、24 线程约 0.91 Tflops；Roofline 拐点约 36–43 flop/byte）。

@@ -1,6 +1,6 @@
 # 项目报告草稿（角色 A 负责章节：第 1、2、4、5 节）
 
-> 状态：第 1、2 节初稿 v0.1（2026-12-25 00:30）。第 4、5 节待 M1–M5 实测数据回填；第 3、6 节由角色 B 撰写（见 `section3_6_draft.md`）。所有带【待实测】的数值一律在拿到 `results/raw.csv` 后替换，不保留任何预估值。
+> 状态：第 1、2 节初稿 v0.2（2026-12-25 00:55，已补 FMA 计算峰值与 Roofline 拐点）。第 4、5 节待 M1–M5 实测数据回填；第 3、6 节由角色 B 撰写（见 `section3_6_draft.md`）。所有带【待实测】的数值一律在拿到 `results/raw.csv` 后替换，不保留任何预估值。
 
 ---
 
@@ -40,8 +40,9 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 
 当 $n=m$ 且每行约 10 个非零元时，$AI\approx 2/(12+1.6)\approx0.15\ \text{flop/byte}$。本机 STREAM 实测持续带宽为 **Copy 25.2 GB/s / Triad 21.4 GB/s**（`logs/stream-a.md`，单通道 DDR5-5600 理论 44.8 GB/s）。据此：
 
-- 带宽受限区内的性能上限约为 $25.2\times0.15\approx3.8\ \text{Gflops}$（乐观）或 $21.4\times0.15\approx3.2\ \text{Gflops}$（Triad 保守）；
-- 计算峰值天花板尚待补充，但按 Ridge Point 的定义（计算峰值 / 访存带宽），即使按保守的计算峰值估计，SpMV 的 $AI$ 仍远低于拐点，**瓶颈在内存而非浮点单元**。
+- 算力天花板由同机 FMA 微基准实测（`tools/cpu_peak`，`logs/peak-a.md`）：标量单线程 **17.7 Gflops**、AVX2 单线程 **70.4 Gflops**（恰为 4 倍，说明单线程受同一 FMA 发射率限制）、AVX2 24 逻辑线程全开 **约 0.91 Tflops**（多次重复 0.85–0.97 Tflops，std 7–11%）；16 线程 0.71 Tflops。
+- Ridge Point（计算峰值 / 实测带宽）= $913/25.2\approx36\ \text{flop/byte}$（乐观）～ $913/21.4\approx43\ \text{flop/byte}$（保守）；SpMV 的 $AI\approx0.15$ 比拐点低约 240 倍，**深处于带宽受限区，瓶颈在内存而非浮点单元**。
+- 带宽受限区内的性能上限约为 $25.2\times0.15\approx3.8\ \text{Gflops}$（乐观）或 $21.4\times0.15\approx3.2\ \text{Gflops}$（Triad 保守），即有效带宽天花板决定了所有层级的加速比上限。
 
 由此可见：任何减少实际流量、提高 Cache/行缓冲局部性、或把可用带宽吃满的优化才是主要收益来源；单纯提高浮点吞吐（更多 FMA）对带宽受限的 CSR 帮助有限。这一点也预示了 L2（AVX2 gather）在随机稀疏结构上可能收益有限，而 L3 多核与 L4 格式在特定结构上收益更明显——正式结论以第 4 节实测为准。
 
