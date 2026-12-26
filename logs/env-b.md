@@ -1,6 +1,8 @@
 # 角色 B 测量环境快照（Linux 验证机，2026-12-26）
 
-> 用途：本次提交的 `data/manifest.json`、`results/raw.csv`、`results/summary.csv` 与 `figures/*.png` 全部由本环境产出，供第 3、6 节与 Roofline 天花板核对。若小组决定最终改用角色 A 的笔记本数据（`logs/env-a.md`），需要在该机用同一脚本重跑并整批替换，**不得把两台机器的数据混在同一份报告里**。
+> **用途说明（角色 A 于 2026-12-26 补记）**：本文件记录角色 B 交付脚本时所在 Linux 容器环境（5 vCPU / AMD EPYC 9K65）。B 的 `results`、`figures`、`section3_6_draft.md` 初稿曾在该环境产出，用来验证脚本可运行与可复现性；**该环境不是约定统一测量机，其数据与图表已由 A 笔记本正式测量（`logs/bench-a.md`、`logs/env-a.md`）整批替换，不用于最终报告数值**。下文保留作为验证记录。
+
+> 原记录说明：B 交付时提交的 `data/manifest.json`、`results/raw.csv`、`results/summary.csv` 与 `figures/*.png` 曾由本环境产出；A 已按统一测量机（`logs/env-a.md`）整批重跑并替换正式数据（`logs/bench-a.md`）。本环境仅保留作脚本可移植性与可复现性的验证记录。
 
 ## 硬件（虚拟化环境）
 
