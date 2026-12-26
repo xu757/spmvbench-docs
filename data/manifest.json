@@ -1,0 +1,76 @@
+{
+  "seed": 20261224,
+  "generator": "scripts/gen_matrix.py",
+  "format": "Matrix Market matrix coordinate real general (1-based)",
+  "values": "uniform(0.5, 2.0), 6 decimal places",
+  "seed_derivation": "matrix_seed = (seed + 1000003 * (index + 1)) mod 2^31, index in M1..M5 = 0..4",
+  "bytes_est_formula": "12*nnz + 8*(n+1) + 8*m + 8*n",
+  "fill_ratio_pct_definition": "100 * nnz / (n * m) (matrix density)",
+  "matrices": [
+    {
+      "name": "M1_small",
+      "n": 5000,
+      "m": 5000,
+      "nnz": 50000,
+      "bytes_est": 720008,
+      "min_row_len": 10,
+      "median_row_len": 10,
+      "max_row_len": 10,
+      "fill_ratio_pct": 0.2,
+      "file": "M1_small.mtx",
+      "sha256": "7f0eacd198fa1a623b8d6428b6914defed630587c72da6f70e62c67482501c5c"
+    },
+    {
+      "name": "M2_rand10",
+      "n": 300000,
+      "m": 300000,
+      "nnz": 3000000,
+      "bytes_est": 43200008,
+      "min_row_len": 10,
+      "median_row_len": 10,
+      "max_row_len": 10,
+      "fill_ratio_pct": 0.00333333,
+      "file": "M2_rand10.mtx",
+      "sha256": "2421408689a1e907c0e5b7f28e94ec7e9dd05682936824371451a3eefd9bb03e"
+    },
+    {
+      "name": "M3_band32",
+      "n": 200000,
+      "m": 200000,
+      "nnz": 6400000,
+      "bytes_est": 81600008,
+      "min_row_len": 32,
+      "median_row_len": 32,
+      "max_row_len": 32,
+      "fill_ratio_pct": 0.016,
+      "file": "M3_band32.mtx",
+      "sha256": "3fe3f584c91864016b9871fc38fcd24e601f15911f7e5b107957b7882e698ab3"
+    },
+    {
+      "name": "M4_powerlaw",
+      "n": 100000,
+      "m": 100000,
+      "nnz": 1995513,
+      "bytes_est": 26346164,
+      "min_row_len": 1,
+      "median_row_len": 13,
+      "max_row_len": 542,
+      "fill_ratio_pct": 0.01995513,
+      "file": "M4_powerlaw.mtx",
+      "sha256": "4de70d0d2a03b1821f56f933b872059ce3b953a7ff3f3b22a585cbeed33bb19b"
+    },
+    {
+      "name": "M5_grid5pt",
+      "n": 490000,
+      "m": 490000,
+      "nnz": 2447200,
+      "bytes_est": 41126408,
+      "min_row_len": 3,
+      "median_row_len": 5,
+      "max_row_len": 5,
+      "fill_ratio_pct": 0.00101924,
+      "file": "M5_grid5pt.mtx",
+      "sha256": "16c0970000d159de0a9de9e5134fa8aad40f95a72fa2d9143610a12ac03c6275"
+    }
+  ]
+}
