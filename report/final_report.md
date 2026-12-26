@@ -1,25 +1,25 @@
 # 《计算机组成与体系结构》课程项目报告
 
-**题目编号与名称**：无编号 — SpMV / CSR 稀疏矩阵向量乘的分层优化与格式对比
+**题目名称**： SpMV / CSR 稀疏矩阵向量乘的分层优化与格式对比
 
 **队员信息**（贡献份额无需填写，将由教师侧 AI 分析三仓库 commit / PR 历史核定）
 
-| 角色 | 姓名 | 学号 |
-|---|---|---|
-| 组长 | 李娴灵 | 2024141530093 |
-| 组员 1 | 邓雅榕 | 2024141530099 |
-| 组员 2 | —（两人组） | — |
+| 角色   | 姓名     | 学号            |
+| ---- | ------ | ------------- |
+| 组长   | 李娴灵    | 2024141530093 |
+| 组员 1 | 邓雅榕    | 2024141530099 |
+| 组员 2 | —（两人组） | —             |
 
 **仓库信息**（三仓库一律 public，评分结束后方可转私有）
 
-| 仓库 | URL |
-|---|---|
-| 上游原始仓库（fork 来源） | `https://github.com/jamtrott/spmvbench` |
-| 核心仓库（代码 + commit 历史） | `https://github.com/xu757/spmvbench` |
-| 资料仓库（文档 / 资料 / 日志） | `https://github.com/xu757/spmvbench-docs` |
-| 向上游 PR | 无 |
+| 仓库                   | URL                                       |
+| -------------------- | ----------------------------------------- |
+| 上游原始仓库（fork 来源）      | `https://github.com/jamtrott/spmvbench`   |
+| 核心仓库（代码 + commit 历史） | `https://github.com/xu757/spmvbench`      |
+| 资料仓库（文档 / 资料 / 日志）   | `https://github.com/xu757/spmvbench-docs` |
+| 向上游 PR               | 无                                         |
 
-> 终稿说明：本稿由角色 A 的 `report/draft_a.md`（原第 1、2、4、5 节）与角色 B 的 `report/section3_6_draft.md`（原第 3、6 节）按课程模板的六节结构合并；全部数值回溯到 `results/raw.csv` / `summary.csv`、`data/manifest.json` 与 `logs/`。
+> 终稿说明：本稿由组员（邓雅榕）主笔的第 1、2、4、5 节（`report/draft_a.md`）与组长（李娴灵）主笔的第 3、6 节（`report/section3_6_draft.md`）按课程模板的六节结构合并；全部数值回溯到 `results/raw.csv` / `summary.csv`、`data/manifest.json` 与 `logs/`。
 
 ---
 
@@ -57,7 +57,7 @@
 
 - **上游基线**：`jamtrott/spmvbench`（GPL-3.0-or-later；fork 基线提交 `a78323d`，2025-07-31）。上游原有文件（`csrspmv.c`、`ellspmv.c`、`papi_util.*` 等）全部保留且未修改算法；仅对 `Makefile` 做兼容 MinGW/Windows 的构建分支调整并新增本地目标。我方新增代码（`include/csr.h`、`src/csr_io.c`、`src/csr_baseline.c`、`src/spmv_l1.c`、`src/spmv_l2.c`、`src/spmv_l3.c`、`src/format_ell.c`、`src/format_sell.c`、`src/format_bcsr.c`、`tools/spmv_driver.c`、`tools/bw_stream.c`、`tools/cpu_peak.c`、`tests/test_kernels.c`、`tests/test_edge_cases.c`、`win_compat.h`、脚本 `scripts/*.py`）随 fork 以同一许可发布。
 - **输入**：Matrix Market `matrix coordinate real general`（`.mtx`，1-based）；向量 $x$ 由驱动生成 $x[j] = 1.0 + 0.001\cdot(j \bmod 977)$，不落盘。
-- **单次测量入口**：`tools/spmv_driver` 每次测一个「矩阵 × 配置 × 线程数」，输出一行 JSON（含 `median_ms`、`p95_ms`、`std_rel_pct`、`gflops`、`bw_gbs`、`max_rel_err`、`convert_ms`、`fill_ratio_pct`、`status` 等）：
+- **单次测量入口**：`tools/spmv_driver` 每次测一个「矩阵 × 配置 × 线程数」，输出一行 JSON（含 `median_ms`、`p95_ms`、`std_rel_pct`、`gflops`、`bw_gbs`、`max_rel_err`、`convert_ms`、`fill_ratio_pct`、`status` 等）：  
   `spmv_driver --mtx data/<name>.mtx --config <C> --threads <T> --warmup 5 --repeat 30 --batch 10 --id <name>`。
 - **批量评测与绘图**：`scripts/bench.py` 顺序调度 5 个矩阵 × 11 个配置（55 次测量），解析 JSON 写 `results/raw.csv` 与 `results/summary.csv`；`scripts/plot_results.py` 仅从 `raw.csv` 生成三张数据图（加速比、线程扩展、Roofline）。
 - **构建**：Windows 下使用 `mingw32-make`；`mingw32-make check` 依次构建并运行 `test_kernels`、`test_edge_cases`、微基准自检与 7 个配置的驱动冒烟。Linux 侧的构建参数差异与验证记录见 `logs/env-b.md`。
@@ -66,7 +66,7 @@
 
 按字节口径（详见 §2.4 与核心仓库 `README.additions.md`），CSR 的流量为
 
-$$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qquad AI=\frac{2\,\text{nnz}}{\text{bytes}}.$$
+$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qquad AI=\frac{2\,\text{nnz}}{\text{bytes}}.$
 
 当 $n=m$ 且每行约 10 个非零元时，$AI\approx 2/(12+1.6)\approx0.15\ \text{flop/byte}$。本机 STREAM 实测持续带宽为 **Copy 25.226 GB/s / Triad 21.398 GB/s**（`logs/stream-a.md`；单通道 DDR5-5600 理论 44.8 GB/s）。据此：
 
@@ -80,15 +80,15 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 
 **表 2-1　L0–L4 分层设计、编译参数与考察点**
 
-| 层级 | 文件 | 编译参数 | 设计要点 | 主要考察点 |
-|---|---|---|---|---|
-| L0 基线 | `src/csr_baseline.c` | `-O2` | 教科书式标量循环，固定为加速比分母 | 指令执行、基准稳定性 |
-| L1 标量调优 | `src/spmv_l1.c` | `-O3 -march=native -funroll-loops` | `restrict` 指针、4 路独立累加器展开、行尾标量收尾 | ILP、编译器优化、数据相关 |
-| L2 SIMD | `src/spmv_l2.c` | `-O3 -march=native -mavx2 -mfma` | 每 4 个 `double` 的 `val` 用 256-bit 向量加载、4 个 `colidx` 用 128-bit 向量加载，`_mm256_i32gather_pd` 收集 `x`，`_mm256_fmadd_pd` 相乘累加；2 个向量累加器、每轮 8 元素展开；非 AVX2 时回退 L1 | SIMD 数据级并行、gather 代价、寄存器压力 |
-| L3 多核 | `src/spmv_l3.c` | `-O3 -march=native -funroll-loops -fopenmp` | 先对行做 nnz 前缀和，线程在 `rowptr` 上二分切分区间，各线程承担近似相等的非零元数；行内同 L1 | 多核并行、负载均衡、Amdahl、内存带宽争用 |
-| L4 · ELL | `src/format_ell.c` | `-O3 -march=native -funroll-loops` | 所有行补零到最长行，列主序 `[slot j][row i]`；AVX2 gather + FMA 沿行向量化；$\text{fill}=\frac{n\cdot \text{maxlen}}{\text{nnz}}$ | 向量化友好布局、填充膨胀 |
-| L4 · SELL-C | `src/format_sell.c` | 同上 | 每 $C=32$ 行一片，按片内最长行补齐，布局 `[slice][slot j][c]`；尾片标量处理 | 降低 ELL 的全局最大行长惩罚、分片局部性 |
-| L4 · BCSR | `src/format_bcsr.c` | 同上 | $4\times4$ 稠密块 CSR，仅存含非零的块，块内列主序 `[c][r]`；一个 `x[col]` 广播到 4 行累加器；块行内排序构造 | 块稀疏结构、填充率与计算/访存权衡 |
+| 层级          | 文件                   | 编译参数                                        | 设计要点                                                                                                                                                   | 主要考察点                      |
+| ----------- | -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| L0 基线       | `src/csr_baseline.c` | `-O2`                                       | 教科书式标量循环，固定为加速比分母                                                                                                                                      | 指令执行、基准稳定性                 |
+| L1 标量调优     | `src/spmv_l1.c`      | `-O3 -march=native -funroll-loops`          | `restrict` 指针、4 路独立累加器展开、行尾标量收尾                                                                                                                        | ILP、编译器优化、数据相关             |
+| L2 SIMD     | `src/spmv_l2.c`      | `-O3 -march=native -mavx2 -mfma`            | 每 4 个 `double` 的 `val` 用 256-bit 向量加载、4 个 `colidx` 用 128-bit 向量加载，`_mm256_i32gather_pd` 收集 `x`，`_mm256_fmadd_pd` 相乘累加；2 个向量累加器、每轮 8 元素展开；非 AVX2 时回退 L1 | SIMD 数据级并行、gather 代价、寄存器压力 |
+| L3 多核       | `src/spmv_l3.c`      | `-O3 -march=native -funroll-loops -fopenmp` | 先对行做 nnz 前缀和，线程在 `rowptr` 上二分切分区间，各线程承担近似相等的非零元数；行内同 L1                                                                                                | 多核并行、负载均衡、Amdahl、内存带宽争用    |
+| L4 · ELL    | `src/format_ell.c`   | `-O3 -march=native -funroll-loops`          | 所有行补零到最长行，列主序 `[slot j][row i]`；AVX2 gather + FMA 沿行向量化；$\text{fill}=\frac{n\cdot \text{maxlen}}{\text{nnz}}$                                          | 向量化友好布局、填充膨胀               |
+| L4 · SELL-C | `src/format_sell.c`  | 同上                                          | 每 $C=32$ 行一片，按片内最长行补齐，布局 `[slice][slot j][c]`；尾片标量处理                                                                                                   | 降低 ELL 的全局最大行长惩罚、分片局部性     |
+| L4 · BCSR   | `src/format_bcsr.c`  | 同上                                          | $4\times4$ 稠密块 CSR，仅存含非零的块，块内列主序 `[c][r]`；一个 `x[col]` 广播到 4 行累加器；块行内排序构造                                                                               | 块稀疏结构、填充率与计算/访存权衡          |
 
 设计原则：
 
@@ -99,11 +99,11 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 
 **表 2-2　L4 三种格式的存储量、流量口径与填充膨胀**
 
-| 格式 | 存储量 `stored` | 流量口径 | 填充膨胀 |
-|---|---|---|---|
-| ELL | $n\cdot\max_i\text{len}(i)$ | $12\cdot\text{stored}+8m+8n$ | 受全局最长行支配；重尾矩阵可能极大 |
-| SELL-C | $\sum_s \text{maxlen}_s\cdot C$ | $12\cdot\text{stored}+8(n_{\text{slices}}+1)+8m+8n$ | 仅受片内最长行支配，缓解重尾 |
-| BCSR | $16\cdot n_{\text{blocks}}$ | $8\cdot\text{stored}+4n_{\text{blocks}}+8(nb_{\text{rows}}+1)+8m+8n$ | 取决于块内非零密度；随机矩阵上可能灾难性膨胀 |
+| 格式     | 存储量 `stored`                    | 流量口径                                                                 | 填充膨胀                   |
+| ------ | ------------------------------- | -------------------------------------------------------------------- | ---------------------- |
+| ELL    | $n\cdot\max_i\text{len}(i)$     | $12\cdot\text{stored}+8m+8n$                                         | 受全局最长行支配；重尾矩阵可能极大      |
+| SELL-C | $\sum_s \text{maxlen}_s\cdot C$ | $12\cdot\text{stored}+8(n_{\text{slices}}+1)+8m+8n$                  | 仅受片内最长行支配，缓解重尾         |
+| BCSR   | $16\cdot n_{\text{blocks}}$     | $8\cdot\text{stored}+4n_{\text{blocks}}+8(nb_{\text{rows}}+1)+8m+8n$ | 取决于块内非零密度；随机矩阵上可能灾难性膨胀 |
 
 保护措施：ELL/SELL 补零槽位上限 1.2 亿（约 1.44 GB），超限返回 `status:"error"` 而不耗尽内存；BCSR 在随机稀疏矩阵上的高填充预期会导致明显负优化，这一“失效案例”本身将作为报告归因分析的一部分（见 §4.8）。
 
@@ -125,13 +125,13 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 
 **表 3-1　M1–M5 测试矩阵规格（数据来源：`data/manifest.json`）**
 
-| 编号 | 维度 $n\times m$ | 非零元 nnz | 平均行长 | 行长 min / 中位 / max | CSR 工作集 `bytes_est` | 矩阵密度 (%) | 结构特征与主要考察点 |
-|---|---|---:|---:|---|---:|---:|---|
-| M1_small | 5,000 × 5,000 | 50,000 | 10.00 | 10 / 10 / 10 | 0.72 MB | 0.200000 | 小规模均匀随机；冒烟与正确性快检，数据可完全驻留 L3 |
-| M2_rand10 | 300,000 × 300,000 | 3,000,000 | 10.00 | 10 / 10 / 10 | 43.20 MB | 0.003333 | 每行 10 个随机列；非规则间接访存、工作集超 L3，主带宽测试 |
-| M3_band32 | 200,000 × 200,000 | 6,400,000 | 32.00 | 32 / 32 / 32 | 81.60 MB | 0.016000 | 列号取 $i,\dots,i+31 \bmod m$；行长整齐、局部性好，SIMD/展开/BCSR 友好 |
-| M4_powerlaw | 100,000 × 100,000 | 1,995,513 | 19.96 | 1 / 13 / 542 | 26.35 MB | 0.019955 | 对数正态行长（设计均值 20、截断 $[1,2000]$）；重尾不均，检验按 nnz 切分与 ELL 填充惩罚 |
-| M5_grid5pt | 490,000 × 490,000 | 2,447,200 | 4.99 | 3 / 5 / 5 | 41.13 MB | 0.001019 | 700×700 网格 5 点差分模板；结构化 PDE、局部性代表 |
+| 编号          | 维度 $n\times m$    |   非零元 nnz |  平均行长 | 行长 min / 中位 / max | CSR 工作集 `bytes_est` | 矩阵密度 (%) | 结构特征与主要考察点                                              |
+| ----------- | ----------------- | --------: | ----: | ----------------- | ------------------: | -------: | ------------------------------------------------------- |
+| M1_small    | 5,000 × 5,000     |    50,000 | 10.00 | 10 / 10 / 10      |             0.72 MB | 0.200000 | 小规模均匀随机；冒烟与正确性快检，数据可完全驻留 L3                             |
+| M2_rand10   | 300,000 × 300,000 | 3,000,000 | 10.00 | 10 / 10 / 10      |            43.20 MB | 0.003333 | 每行 10 个随机列；非规则间接访存、工作集超 L3，主带宽测试                        |
+| M3_band32   | 200,000 × 200,000 | 6,400,000 | 32.00 | 32 / 32 / 32      |            81.60 MB | 0.016000 | 列号取 $i,\dots,i+31 \bmod m$；行长整齐、局部性好，SIMD/展开/BCSR 友好    |
+| M4_powerlaw | 100,000 × 100,000 | 1,995,513 | 19.96 | 1 / 13 / 542      |            26.35 MB | 0.019955 | 对数正态行长（设计均值 20、截断 $[1,2000]$）；重尾不均，检验按 nnz 切分与 ELL 填充惩罚 |
+| M5_grid5pt  | 490,000 × 490,000 | 2,447,200 |  4.99 | 3 / 5 / 5         |            41.13 MB | 0.001019 | 700×700 网格 5 点差分模板；结构化 PDE、局部性代表                        |
 
 说明：
 
@@ -139,6 +139,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 - **“密度”与 `fill_ratio_pct` 的区分**：`manifest.json` 中的 `fill_ratio_pct` 是**矩阵密度** $100\cdot\text{nnz}/(nm)$；驱动输出中的 `fill_ratio_pct` 是 **L4 格式补零后的存储膨胀率** $100\cdot\text{stored}/\text{nnz}$。两者同名但含义不同，引用时须带上下文。
 - **M4 的实现统计**：设计分布为对数正态（$\sigma=0.9$、$\mu=\ln 20-\sigma^2/2$，截断 $[1,2000]$），100,000 行实际得到 nnz = 1,995,513、行长为 1–542（中位数 13、均值 19.96），未触到 2000 上界。**因此 M4 的 ELL 没有触发驱动 1.2 亿槽位上限的 `error`，而是以 2716.1% 的填充率正常返回**（见 §5.1 与 §5.2），原计划中“M4 ELL 可能报 error”的情形在本次数据中未发生。
 - **数据与代码来源（出处、版本、许可）**：上游 `jamtrott/spmvbench`（fork 基线 `a78323d`，GPL-3.0-or-later；本 fork 延续同一许可，上游原文件未修改算法）。测试矩阵全部由 `scripts/gen_matrix.py` 按种子 `20261224` 程序生成，**不使用任何第三方矩阵数据集**，无外部数据许可问题；生成脚本与 `manifest.json` 已随仓库提交。完整来源记录见资料仓库 `docs/data-sources.md`。
+
 
 ### 3.2 矩阵生成、校验与可复现性
 
@@ -155,7 +156,7 @@ python scripts/gen_matrix.py --out ../spmvbench-docs/data --seed 20261224
   1. 文件头与维度行逐字段比对；
   2. 全量扫描条目，校验行号非降、同行列号严格递增、下标范围合法、条目总数等于声明 nnz（不是只数行数）；
   3. 用固定检查流抽 3 行复验列号无重复；本次抽样行（1-based）为：M1 `1906/2697/4895`、M2 `63479/121979/172607`、M3 `60990/86304/156612`、M4 `30495/43152/78306`、M5 `121979/172607/313223`，全部通过。
-- **产物规模与耗时**：5 个 `.mtx` 共约 **304 MB**（十进制，约 290 MiB；M3 最大 140.1 MB），本机生成耗时 **35.5 s**（含自检）。`.mtx` 已被资料仓库 `.gitignore` 忽略、不入库；`manifest.json` 为每个矩阵记录 `name, n, m, nnz, bytes_est, min_row_len, median_row_len, max_row_len, fill_ratio_pct`，并附加 `file` 与 `sha256` 以便追溯。**本次在 Windows 笔记本上生成的 5 个 sha256 与角色 B 在 Linux 容器中生成的对应值逐个一致**，说明生成器跨平台可复现。
+- **产物规模与耗时**：5 个 `.mtx` 共约 **304 MB**（十进制，约 290 MiB；M3 最大 140.1 MB），本机生成耗时 **35.5 s**（含自检）。`.mtx` 已被资料仓库 `.gitignore` 忽略、不入库；`manifest.json` 为每个矩阵记录 `name, n, m, nnz, bytes_est, min_row_len, median_row_len, max_row_len, fill_ratio_pct`，并附加 `file` 与 `sha256` 以便追溯。**本次在 Windows 笔记本上生成的 5 个 sha256 与组长（李娴灵）在 Linux 验证容器中生成的对应值逐个一致**，说明生成器跨平台可复现。
 
 ### 3.3 测量环境与工具链
 
@@ -182,10 +183,10 @@ python scripts/gen_matrix.py --out ../spmvbench-docs/data --seed 20261224
 补充说明：
 
 - **`--batch 10` 计时协议（驱动 v0.3.0）**：Windows 笔记本存在后台进程与 P/E 混合核调频，单次调用级计时抖动大。驱动新增 `--batch N`：每个计时样本内连续执行 `N` 次核函数，`samples[r] = 样本墙钟 / N`，`median_ms`/`p95_ms` 仍表示**单次调用**耗时。正式 run 取 `--warmup 5 --repeat 30 --batch 10`，在保持“30 个正式样本、取中位数”口径不变的前提下摊薄调度抖动（噪声统计见 §3.5）。
-- **Windows 构建**：核心仓库 Makefile 使用 `mingw32-make`；`spmv_driver.c` 的时间源与文件接口由 `win_compat.h` 适配。角色 B 的 Linux 验证环境需覆盖 `COMMON="-std=gnu11 -Wall -Wextra -Iinclude"` 才能编译（`logs/env-b.md`），仅属构建参数差异，不改变内核源码与优化开关。
+- **Windows 构建**：核心仓库 Makefile 使用 `mingw32-make`；`spmv_driver.c` 的时间源与文件接口由 `win_compat.h` 适配。组长（李娴灵）的 Linux 验证环境需覆盖 `COMMON="-std=gnu11 -Wall -Wextra -Iinclude"` 才能编译（`logs/env-b.md`），仅属构建参数差异，不改变内核源码与优化开关。
 - **混合核（8P+8E）是本环境的关键约束**：`--threads 8` 约对应 P 核规模，`--threads 16/24` 会把线程放到 P 核 SMT 兄弟或 E 核上；本实验未做绑核或线程亲和性控制，因此高线程结果反映的是“默认调度下的整机表现”，不能逐核归因（见 §5.3）。
 - **STREAM 为单线程实现**：25.226 GB/s 是单线程可持续带宽；多线程下实测有效带宽可超过该值（M5 在 8 线程下 70.953 GB/s、M4 65.360 GB/s），因此 Roofline 图中“高于带宽屋顶”的点不违反物理约束，需结合多核聚合带宽与缓存复用解释（见 §5.1）。
-- **角色 B 的 Linux 容器（`logs/env-b.md`）不进入正式数据**：其 5 vCPU、STREAM 41.7 GB/s、FMA 235 GFLOP/s 与本机差异过大，混用会破坏“同一台机器”的口径。该环境的价值在于：三个 Python 脚本在 Linux 上同样跑通、且 `gen_matrix.py` 产物 sha256 与 Windows 完全一致。
+- **组长的 Linux 验证容器（`logs/env-b.md`）不进入正式数据**：其 5 vCPU、STREAM 41.7 GB/s、FMA 235 GFLOP/s 与本机差异过大，混用会破坏“同一台机器”的口径。该环境的价值在于：三个 Python 脚本在 Linux 上同样跑通、且 `gen_matrix.py` 产物 sha256 与 Windows 完全一致。
 
 ### 3.4 评测流程与测量口径
 
@@ -273,6 +274,7 @@ spmv_driver --mtx data/<name>.mtx --config <C> --threads <T> ^
 - 有效带宽：$BW_X = \text{bytes\_moved}_X / (t_X\cdot10^{-3}) / 10^9$（GB/s）；`bytes_moved` 口径见 §2.4 与核心仓库 `README.additions.md` 第 3 节。
 - 带宽达成率：$\eta_X = BW_X / 25.226$（以实测 STREAM Copy 为单线程上限；Triad 21.398 GB/s 作为保守参考）。**$\eta_X > 1$ 的两类合法情形**：① M1（0.72 MB 工作集驻留 L3）与 L4 格式中 `bytes_moved` 低于 CSR 的场景；② L3 多线程的聚合带宽（多核同时取数可超过单线程 STREAM）以及 M3/M5 上 `x` 的跨行复用（模型只把 `x` 计一次）。报告不把 $\eta > 1$ 解读为突破物理带宽。
 - 格式摊销盈亏点（L4 对比单线程 CSR）：若 $t_{fmt} < t_{L1}$，迭代场景下摊平转换成本的最小次数 $k^* = \lceil t_{convert}/(t_{L1}-t_{fmt}) \rceil$；若 $t_{fmt} \ge t_{L1}$，记 $k^* = \infty$（该格式相对单线程 CSR 无收益，只能与 L0 比）。对照基准固定为 **L1 单线程**（同为单线程、同 `-O3 -march=native` 优化等级），避免拿 L0 的 `-O2` 放大格式收益。
+
 
 ### 4.2 总加速比（相对 L0）
 
@@ -373,6 +375,7 @@ spmv_driver --mtx data/<name>.mtx --config <C> --threads <T> ^
 2. **内存带宽天花板**：STREAM 实测 Copy 25.226 / Triad 21.398 GB/s（`logs/stream-a.md`）。
 3. **计算天花板**：FMA 微基准标量 17.7、AVX2 单线程 70.4 Gflops、24 线程约 0.91 Tflops，拐点约 36–43 flop/byte（`logs/peak-a.md`）。
 
+
 ### 4.7 逐层机制与实测判定
 
 **表 4-4　各层预期机制、实测数据与判定（相对 L0；M2–M5 为主）**
@@ -423,6 +426,7 @@ spmv_driver --mtx data/<name>.mtx --config <C> --threads <T> ^
 - **基础版（L0–L3）**：全部完成——四个内核 + 驱动 + 单元测试/边界测试（`make check` 全部 PASS）+ 统一测量机 55 点正式数据 + 三张数据图 + ISA/STREAM/FMA 三类旁证；L1/L2 的预期收益有限与 M4 上 L1 回退均如实保留并给出机制解释（§4.7）。
 - **进阶版（L4）**：ELL、SELL-C（分片 32 行）、BCSR（4×4 块）三种格式全部实现、测量并逐项归因；在结构匹配的矩阵上取得正收益（M2 ELL 1.571×、M3 SELL 1.143×、M3 BCSR 1.089×、M5 SELL 1.154×，且 M2 ELL、M3 SELL、M3 BCSR、M5 SELL 相对 L1 也为正），**但未达成“对所有矩阵通用加速”的目标**，原因有四点：① 填充率由矩阵结构决定（M4 ELL 2716.1%、M2 BCSR 1599.6%、M4 SELL 473.1%、M5 BCSR 399.3%），填充倍数超过布局带来的 $\eta$ 增益时必然负优化；② BCSR 编译产物只有 128-bit SLP、无 FMA/gather（`-std=c11` 下默认 `-ffp-contract=off`），且 M3 上有效带宽低于 L0 约 16%，使“流量 −22.8%”只兑现为 1.089× 而非约 1.30×；③ `convert_ms`（7.343–366.817 ms）对单次调用过重，只有 M2/M3/M5 的 ELL/SELL 等 9–33 次、M3 BCSR 515 次才回本；④ L4 只做单线程与单次转换，未做多线程格式内核与端到端迭代实测。
 - **其余未达成项**：向上游 PR 仍为“无”（加分项，未列入主计划）；L3 的 16 线程回落只给出“混合核调度 + 带宽饱和”的联合解释，未做绑核对照；未取得硬件计数器指标（平台限制，以实测屋顶与汇编旁证替代）。
+
 
 ### 5.3 不足与下一步
 
@@ -477,7 +481,7 @@ python scripts\bench.py --driver tools\spmv_driver.exe --quick ^
 ### 6.1 使用 AI 的环节与用途
 
 1. **环境搭建与问题排查**：在 Windows 11 上安装/配置 WinLibs MinGW-w64 GCC 16.2.0、`mingw32-make`、Python 3.13 与 `matplotlib`/`numpy`，排查 PATH、缺少 `libgomp-1.dll` 等运行时依赖，以及 Git 网络/认证配置等问题；AI 给出命令与排查思路，成员在本机执行并确认版本与结果。
-2. **代码编写与调试**：AI 编程助手（WorkBuddy）辅助起草与调试 C 语言内核、测量驱动、测试与微基准（L0–L4 内核文件、`spmv_driver`、`test_kernels`、`test_edge_cases`、`bw_stream`、`cpu_peak`、`Makefile` 本地目标、`win_compat.h`）；在 Windows 定时抖动问题中辅助设计并实现驱动 v0.3.0 的 `--batch N` 选项，以及 `scripts/bench.py` 的 `--batch` 参数与 `plot_results.py` 的图注通用化修改。角色 B 独立编写了 `gen_matrix.py`、`bench.py`、`plot_results.py` 的初始版本；成员逐条阅读、编译并以测试确认后才提交。
+2. **代码编写与调试**：AI 编程助手（WorkBuddy）辅助起草与调试 C 语言内核、测量驱动、测试与微基准（L0–L4 内核文件、`spmv_driver`、`test_kernels`、`test_edge_cases`、`bw_stream`、`cpu_peak`、`Makefile` 本地目标、`win_compat.h`）；在 Windows 定时抖动问题中辅助设计并实现驱动 v0.3.0 的 `--batch N` 选项，以及 `scripts/bench.py` 的 `--batch` 参数与 `plot_results.py` 的图注通用化修改。组长独立编写了 `gen_matrix.py`、`bench.py`、`plot_results.py` 的初始版本；成员逐条阅读、编译并以测试确认后才提交。
 3. **数据整理、统计与图表**：AI 辅助整理 `results/raw.csv` 的统计量（`std_rel_pct` 分布、Roofline 参数、盈亏点 $k^*$ 公式与计算）、核对表格回填以及生成图注文字；数值与图表均由脚本从 `raw.csv` 生成并经复算（见 6.2）。
 4. **文档与报告撰写**：AI 辅助起草、合并与润色仓库 README、`docs/`、`logs/` 与报告第 1–6 节草稿；结构、结论与措辞由两人对照实测数据审定。
 5. **未使用 AI 的部分**：正式测量是在统一测量机上由 `scripts/bench.py` 实际运行得到；测试矩阵由确定性程序生成；所有结论以 `raw.csv`、STREAM/FMA 微基准与 `objdump` 汇编核验为依据，不由 AI 生成或替代。
@@ -485,9 +489,9 @@ python scripts\bench.py --driver tools\spmv_driver.exe --quick ^
 ### 6.2 如何验证 AI 的产出
 
 1. **构建与测试门禁**：`mingw32-make check` 全部通过——`test_kernels` PASS（4×4 手算样例与 70×50 含空行/短行/长行/尾片/尾块的结构化矩阵）、`test_edge_cases` 24 checks / 0 failed（空矩阵、零 nnz、1×1、极端行长、重复/乱序列、填充上限等）、`bw_stream` 与 `cpu_peak` 自检 PASS、7 个配置的驱动冒烟均为 `status:"ok"`。这直接验证了 AI 参与编写的 C 代码的正确性。
-2. **独立复现与交叉核对**：`gen_matrix.py` 在角色 A 的 Windows 笔记本与角色 B 的 Linux 容器中分别生成的 5 个矩阵，`manifest.json` 中的 sha256 完全一致；55 行 `raw.csv` 的加速比、有效带宽、$k^*$ 与 `std_rel_pct` 统计均可由公式与脚本独立复算（`speedup = median_ms(L0)/median_ms`，`bw = bytes_moved/median_ms`），与报告表格逐项核对。
+2. **独立复现与交叉核对**：`gen_matrix.py` 在组员（邓雅榕）的 Windows 笔记本与组长（李娴灵）的 Linux 验证容器中分别生成的 5 个矩阵，`manifest.json` 中的 sha256 完全一致；55 行 `raw.csv` 的加速比、有效带宽、$k^*$ 与 `std_rel_pct` 统计均可由公式与脚本独立复算（`speedup = median_ms(L0)/median_ms`，`bw = bytes_moved/median_ms`），与报告表格逐项核对。
 3. **汇编与微架构旁证**：用 `objdump -d` 核对 AI 关于“哪层用了 AVX2 gather/FMA、哪层只是 128-bit SLP、BCSR 无 FMA”的描述（`logs/isa-a.md`）；用自写 `bw_stream`、`cpu_peak` 实测值核对 Roofline 参数（`logs/stream-a.md`、`logs/peak-a.md`），不以 AI 描述代替硬件证据。
-4. **实测纠偏的实例**：① 初始预期“M4 的 ELL 可能触发 1.2 亿槽位上限返回 error”被实测否定——实际 max 行长 542、槽位约 54.2 M，正常返回 2716.1% 填充，报告按实测改写；② 角色 B 在 Linux 5 vCPU 容器测得的数据与统一测量机差异过大，经比对后放弃作为正式数据，仅在 A 笔记本重跑 55 个点，并保留 `logs/env-b.md` 作为脚本可移植性验证；③ `batch=1` 试测时噪声过大（55 行仅 7–9 行 `std_rel_pct ≤ 10%`），随后改为 `--batch 10` 并整批重测（27 行 ≤10%、41 行 ≤15%，`std_rel_pct` 中位数 10.33%）。
+4. **实测纠偏的实例**：① 初始预期“M4 的 ELL 可能触发 1.2 亿槽位上限返回 error”被实测否定——实际 max 行长 542、槽位约 54.2 M，正常返回 2716.1% 填充，报告按实测改写；② 组长（李娴灵）在 Linux 5 vCPU 容器测得的数据与统一测量机差异过大，经比对后放弃作为正式数据，仅在组员（邓雅榕）的 Windows 笔记本重跑 55 个点，并保留 `logs/env-b.md` 作为脚本可移植性验证；③ `batch=1` 试测时噪声过大（55 行仅 7–9 行 `std_rel_pct ≤ 10%`），随后改为 `--batch 10` 并整批重测（27 行 ≤10%、41 行 ≤15%，`std_rel_pct` 中位数 10.33%）。
 5. **版本可追溯**：核心仓库与资料仓库的全部 commit 均保留在公开仓库中，可按提交号回溯每一项改动的作者与内容；本报告每个数值均可按 `matrix_id + config + threads` 回到 `raw.csv` 的对应行。
 
 ### 6.3 责任与限制说明
