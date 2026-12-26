@@ -71,4 +71,4 @@ spmvbench-docs/
 | 内核 ISA 指令核验 | ✅ 见 `logs/isa-a.md`：L0 纯标量、L2/ELL/SELL 含 gather+FMA、L1/L3 仅 128-bit SLP、BCSR 无 FMA |
 | M1–M5 矩阵与 manifest | ✅ `data/manifest.json`（B 提交 `scripts/gen_matrix.py`；A 本机重生成 sha256 与 B 的 Linux 结果一致） |
 | 全网格测量与原始数据 | ✅ `results/raw.csv`、`summary.csv`：55 行，55 ok / 0 error，A 笔记本 `--warmup 5 --repeat 30 --batch 10`，记录见 `logs/bench-a.md` |
-| 图表与报告 | ✅ `figures/` 三图已由本机正式数据重生成；`report/draft_a.md` 第 4、5 节已回填，`report/section3_6_draft.md` 第 3、6 节已按本机数据回填 v2 |
+| 图表与报告 | ✅ `figures/` 三张数据图已由本机正式数据重生成，另有系统结构图 `fig_system.png`；**终稿 `report/final_report.md` 已按课程模板六节合并**（2026-12-26）；原草稿 `draft_a.md`、`section3_6_draft.md` 保留备查。待填姓名/学号并导出 PDF |
