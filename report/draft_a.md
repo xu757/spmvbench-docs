@@ -52,7 +52,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 |---|---|---|---|---|
 | L0 基线 | `src/csr_baseline.c` | `-O2` | 教科书式标量循环，固定为加速比分母 | 指令执行、基准稳定性 |
 | L1 标量调优 | `src/spmv_l1.c` | `-O3 -march=native -funroll-loops` | `restrict` 指针、4 路独立累加器展开、行尾标量收尾 | ILP、编译器优化、数据相关 |
-| L2 SIMD | `src/spmv_l2.c` | `-O3 -march=native -mavx2 -mfma` | 5 个 `double` 的 `colidx` 用 `_mm256_i32gather_pd` 收集 `x`，`_mm256_fmadd_pd` 广播 `val` 累加；2 个向量累加器、8 元素展开；非 AVX2 时回退 L1 | SIMD 数据级并行、gather 代价、寄存器压力 |
+| L2 SIMD | `src/spmv_l2.c` | `-O3 -march=native -mavx2 -mfma` | 每 4 个 `double` 的 `colidx`（128-bit）用 `_mm256_i32gather_pd` 收集 `x`，`val` 以 256-bit 向量加载后用 `_mm256_fmadd_pd` 累加；2 个向量累加器、8 元素展开；非 AVX2 时回退 L1 | SIMD 数据级并行、gather 代价、寄存器压力 |
 | L3 多核 | `src/spmv_l3.c` | `-O3 -march=native -funroll-loops -fopenmp` | 先对行做 nnz 前缀和，线程在 `rowptr` 上二分切分区间，各线程承担近似相等的非零元数；行内同 L1 | 多核并行、负载均衡、Amdahl、内存带宽争用 |
 | L4 · ELL | `src/format_ell.c` | `-O3 -march=native -funroll-loops` | 所有行补零到最长行，列主序 `[slot j][row i]`；AVX2 gather + FMA 沿行向量化；$\text{fill}=\frac{n\cdot \text{maxlen}}{\text{nnz}}$ | 向量化友好布局、填充膨胀 |
 | L4 · SELL-C | `src/format_sell.c` | 同上 | 每 $C=32$ 行一片，按片内最长行补齐，布局 `[slice][slot j][c]`；尾片标量处理 | 降低 ELL 的全局最大行长惩罚、分片局部性 |
@@ -137,7 +137,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 | M4_powerlaw | 8 | 0.403095 | 4.724 | 65.360 | 2.591 | 0.590 |
 | M4_powerlaw | 16 | 0.534385 | 3.563 | 49.302 | 1.954 | 0.223 |
 
-（L3@1 相对 L0 为 0.825–1.095×，反映单线程 OpenMP 路径的额外开销与编译参数差异，不是并行收益；并行扩展应看同一 L3 内核下 T≥2 相对 T=1 的变化。）
+（M2–M5 的 L3@1 相对 L0 为 0.825–1.095×，反映单线程 OpenMP 路径的额外开销与编译参数差异，不是并行收益；M1 因 5 万 nnz 工作量过小为 1.826×，仅冒烟、不作并行收益参考；并行扩展应看同一 L3 内核下 T≥2 相对 T=1 的变化。）
 
 ### 4.4 存储格式对比（L4，单线程）
 
@@ -148,7 +148,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 | M2_rand10 | BCSR | 1599.6 | 366.817 | 33.118185 | 0.137 | 0.125 | 12.117 | 0.480 | ∞ |
 | M3_band32 | ELL | 100.0 | 16.624 | 5.547755 | 0.813 | 0.825 | 14.420 | 0.572 | ∞ |
 | M3_band32 | SELL | 100.0 | 18.383 | 3.943335 | 1.143 | 1.161 | 20.300 | 0.805 | 30 |
-| M3_band32 | BCSR | 112.5 | 225.252 | 4.138525 | 1.089 | 1.106 | 15.223 | 0.604 | 515 |
+| M3_band32 | BCSR | 112.5 | 225.252 | 4.138525 | 1.089 | 1.106 | 15.223 | 0.603 | 515 |
 | M4_powerlaw | ELL | 2716.1 | 61.920 | 36.622150 | 0.052 | 0.068 | 17.803 | 0.706 | ∞ |
 | M4_powerlaw | SELL | 473.1 | 18.957 | 6.803450 | 0.280 | 0.364 | 16.891 | 0.670 | ∞ |
 | M4_powerlaw | BCSR | 1597.0 | 185.835 | 18.956355 | 0.100 | 0.131 | 13.964 | 0.554 | ∞ |
@@ -161,7 +161,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 ### 4.5 Roofline 定位（模型与实测天花板）
 
 - 坐标轴：横轴为有效算术强度 $AI = 2\,nnz / \text{bytes\_moved}$（有效浮点 / 实际搬运字节），纵轴为 $\text{Gflops} = 2\,nnz/(10^6\cdot t)$。
-- 屋顶线取同机实测：内存斜线 Copy 25.226 GB/s 与 Triad 21.398 GB/s（`logs/stream-a.md`）；计算水平线 AVX2 单线程 70.4 Gflops、全 24 逻辑线程约 0.91 Tflops（`logs/peak-a.md`）；拐点约 36–43 flop/byte。
+- 屋顶线取同机实测：内存斜线取 Copy 25.226 GB/s（`logs/stream-a.md`；图中只画这一条，Triad 21.398 GB/s 更低，仅作保守参考、未画入）；计算水平线取 24 逻辑线程约 0.91 Tflops（AVX2 单线程 70.4 Gflops 同在 `logs/peak-a.md`，但不作为屋顶）；拐点约 36–43 flop/byte。
 - 本次 55 个点的 $AI$ 范围为 **0.0061–0.2032 FLOP/byte**，实测吞吐 0.109–9.901 GFLOP/s（最高点 M4 L3@8），有效带宽 9.530–70.953 GB/s（最高点 M5 L3@8）。全部点位于拐点左侧 2–4 个数量级；即使 L4 的 ELL 在 M4 上把流量放大 24.7 倍、$AI$ 进一步左移，也不可能靠格式把点推向右上方。
 - 单线程 M2–M5 的最高有效带宽为 22.317 GB/s（M5 SELL），低于 Copy 屋顶，符合“单线程内存受限”；55 点中高于 Copy 屋顶的 22 个点由 **8 个 M1 点（0.72 MB 驻留 L3）与 14 个 L3 多线程点**构成，后者来自多核聚合带宽与 `x` 的跨行复用（模型只计一次 `x`），见 §6.1 第 5 条与 §5.2 的 L3 行。
 - CSR 各层（L0–L3）的 `bytes_moved` 相同，$AI \approx 0.15$（$n=m$、每行约 10 非零元时），差异只来自有效带宽达成率 $\eta_X$：$\text{GFLOP/s} = AI\cdot BW = 0.15\cdot \eta_X\cdot 25.226$，单线程带宽上限即约 $25.2\times0.15\approx3.8$ GFLOP/s，实测单线程 L0/L1/L2 的吞吐为 1.32–3.11 GFLOP/s（M1 缓存驻留除外），均未超过该上限。
@@ -170,7 +170,7 @@ $$\text{bytes}=12\,\text{nnz}+8(n+1)+8m+8n,\qquad \text{flops}=2\,\text{nnz},\qq
 
 ### 4.6 Roofline 图与数据完整性
 
-- `figures/fig_roofline.png`：叠全部 55 个 ok 数据点与两条带宽斜线、计算水平线；图注写明测量机与日期（`logs/bench-a.md`）。
+- `figures/fig_roofline.png`：叠全部 55 个 ok 数据点、一条带宽斜线（Copy 25.226 GB/s）与一条计算水平线（913.8 GFLOP/s）；图内脚注注明两条屋顶的取值来源，测量机与日期见 `logs/bench-a.md`。
 - 数据准入：仅 `status:"ok"` 且 `max_rel_err <= 1e-12` 的行进入图表；本次全部 55 行通过；图由 `results/raw.csv` 生成，`summary.csv` 提供相对 L0 的加速比复核。
 - 交叉检验：对高于 25.226 GB/s 斜线的 22 个点逐项核查——M1 的 8 点为工作集驻留 L3；14 个 L3 多线程点为 M2 L3@4/8/16、M3 L3@2/4/8/16、M4 L3@4/8/16、M5 L3@2/4/8/16（已超过单线程 STREAM 带宽的多线程点），符合多核聚合带宽与 `x` 复用解释；未改口径、未剔除数据点。
 
