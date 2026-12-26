@@ -8,6 +8,6 @@
 python scripts/gen_matrix.py --out ../spmvbench-docs/data --seed 20261224
 ```
 
-`manifest.json` 字段（每个矩阵）：`name, n, m, nnz, bytes_est, min_row_len, median_row_len, max_row_len, fill_ratio_pct`。
+`manifest.json` 字段（每个矩阵）：`name, n, m, nnz, bytes_est, min_row_len, median_row_len, max_row_len, fill_ratio_pct, file, sha256`。
 
-状态：⏳ 待 B-1 生成后提交（当前为空）。
+状态：✅ 已由 `scripts/gen_matrix.py --seed 20261224` 生成并提交；A 笔记本重生成后 5 个 sha256 与角色 B 的 Linux 环境结果逐个一致。`.mtx` 约 304 MB，不入库。

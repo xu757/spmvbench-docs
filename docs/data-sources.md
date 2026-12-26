@@ -32,11 +32,12 @@
 - 公式向量：`x[j] = 1.0 + 0.001 * (j % 977)`，由驱动生成、不落盘。
 - 生成后核对：`data/manifest.json` 记录每个矩阵的 `n, m, nnz, min/median/max_row_len`、`bytes_est` 与 `fill_ratio_pct`；**`.mtx` 文件体积较大（M3 约 150–200 MB），不入库**，按脚本与种子可重建。
 
-> 待 B-1 落地后在本节补充：生成脚本版本/提交号、manifest 文件路径、各矩阵 SHA-256（如需）。
+> 已落地（2026-12-26）：生成脚本为核心仓库 `scripts/gen_matrix.py`（角色 B，提交 `be55b8c`）；manifest 位于本仓库 `data/manifest.json`，已记录每个矩阵的 `file` 与 `sha256`：
+> M1 `7f0eacd1…01c5c`、M2 `24214086…9bb03e`、M3 `3fe3f584…698ab3`、M4 `4de70d0d…3bb19b`、M5 `16c09700…3c6275`（完整值见 manifest）。A 笔记本与角色 B 的 Linux 环境分别生成，5 个 sha256 完全一致。
 
 ## 3. 工具链与运行环境
 
-GCC 16.2.0（WinLibs MinGW-w64）、GNU Make 4.4.1、Python 3.13.0、Git 2.50.1；Python 绘图使用标准库 + `matplotlib`（如另用 `numpy` 一并补版本与许可）。详细环境参数见 `logs/env-a.md`。
+GCC 16.2.0（WinLibs MinGW-w64 UCRT）、GNU Make 4.4.1、Python 3.13.14、Git 2.50.1；Python 绘图使用标准库 + `matplotlib` 3.11.2、`numpy` 2.5.5。详细环境参数见 `logs/env-a.md`，正式测量记录见 `logs/bench-a.md`（协议 `--warmup 5 --repeat 30 --batch 10`）。
 
 ## 4. 上游之外的外部资料
 
