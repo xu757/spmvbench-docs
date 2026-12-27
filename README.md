@@ -20,6 +20,7 @@
 | 矩阵 manifest 与原始测量数据 | 资料仓库 `data/` `results/` | `manifest.json`、`raw.csv`、`summary.csv` |
 | 图表 | 资料仓库 `figures/` | 加速比、线程扩展、Roofline |
 | 报告 | 资料仓库 `report/` | 草稿与终稿（最终 PDF 另行提交） |
+| 答辩演示 | 资料仓库 `slides/` | `答辩汇报.pptx`（12 页，数据全部回溯 `report/final_report.md` 与 `results/*.csv`） |
 
 > 核心仓库是上游仓库的 fork，因此它必然包含上游全部原始文件（`csrspmv.c` 等）与我方新增代码；上游原有文件未作修改，改动集中在 `include/`、`src/`、`tools/`、`tests/`、`scripts/`、`Makefile` 与 `README.additions.md`。
 
@@ -58,6 +59,7 @@ spmvbench-docs/
 ├── results/                   # raw.csv / summary.csv（原始测量数据，55 行正式数据）
 │   └── validation_b/          # 跨平台复现验证数据集（仅验证用，不进入正式结果）
 ├── figures/                   # 四张图（三张数据图 + 系统结构图）
+├── slides/                    # 答辩汇报.pptx（12 页）+ README 页面对照表
 └── report/                    # 报告草稿、终稿、复核、摘要与附录（附录 A 复现/校验手册、附录 B 完整数据表）
 ```
 
@@ -78,3 +80,4 @@ spmvbench-docs/
 | 图表与报告 | ✅ `figures/` 三张数据图已由本机正式数据重生成，另有系统结构图 `fig_system.png`；**终稿 `report/final_report.md` 已按课程模板六节合并**（2026-12-26）；原草稿 `draft_a.md`、`section3_6_draft.md` 保留备查。已填姓名/学号并导出 28 页 PDF（工作区 `output/co_submission/`，PDF 不入库） |
 | 复现、校验与 CI | ✅ 核心仓 `scripts/run_all.py` 一条命令流水线、`scripts/verify_results.py` 数据门禁（55 ok / 0 error / max_rel_err 1.117e-15，PASS）、7 个脚本单测、GitHub Actions CI 模板 `scripts/ci-workflow.yml`；跨平台验证见 `logs/repro-b.md` |
 | 报告附录（答辩补充） | ✅ `report/appendix_repro.md`（附录 A 复现/校验/CI 手册）、`report/appendix_data.md`（附录 B 完整 55 行数据表，由 `export_tables.py` 生成）；不改动已导出 PDF 正文 |
+| 答辩演示 PPT | ✅ `slides/答辩汇报.pptx`（12 页学术风，含图 2-1 与图 4-1/4-2/4-3，页面对照见 `slides/README.md`） |
