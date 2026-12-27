@@ -8,7 +8,7 @@
 | `draft_a.md` | 角色 A 原草稿（第 1、2、4、5 节；保留备查） |
 | `section3_6_draft.md` | 角色 B 原草稿（第 3、6 节；A 按统一测量机数据回填 v2，保留备查） |
 | `submission_box.md` | 学习通答题框填写稿：队员信息 + 仓库信息 + 终稿正文 Markdown，可直接复制 |
-| `appendix_repro.md` | **附录 A（角色 B）**：复现、校验与 CI 手册——一条命令 `run_all.py`、分步命令与耗时、`verify_results.py` 检查项、7 个脚本单测、GitHub Actions CI、跨平台复现摘要、排错表、评分项对照 |
+| `appendix_repro.md` | **附录 A（角色 B）**：复现、校验与 CI 手册——一条命令 `run_all.py`、分步命令与耗时、`verify_results.py` 检查项、7 个脚本单测、CI 模板 `scripts/ci-workflow.yml`、跨平台复现摘要、排错表、评分项对照 |
 | `appendix_data.md` | **附录 B（角色 B，脚本生成）**：由 `scripts/export_tables.py` 从 `raw.csv`/`summary.csv` 生成的完整 55 行测量明细与加速比表，不手改 |
 
 ## 章节归属（终稿）

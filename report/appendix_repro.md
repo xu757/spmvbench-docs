@@ -86,7 +86,7 @@ RESULT: PASS (0 error(s), 0 warning(s))
   ⑥ `run_all.py --quick` 端到端（bench→plot→verify）通过；
   ⑦ `export_tables.py` 幂等（两次输出完全相同）。
   测试不依赖真实 `.mtx` 与正式 CSV；POSIX 环境运行假驱动用例，Windows 自动跳过。
-- **持续集成**（`.github/workflows/ci.yml`，每次 push / PR）：
+- **持续集成**（配置模板 `scripts/ci-workflow.yml`；复制到 `.github/workflows/ci.yml` 并经有 `workflow` 权限的账号提交后，每次 push / PR 自动执行；以下三步也可本地逐条照跑。课程仓库提交所用 token 无 `workflow` 权限，故以模板形式入库）：
   1. `make check COMMON="-std=gnu11 -Wall -Wextra -Iinclude"`（C 内建自检）；
   2. `python -m unittest discover -s scripts/tests -v`（脚本单测）；
   3. 浅克隆资料仓库后执行 `verify_results.py --no-hash`（数据自洽门禁）。
@@ -116,7 +116,7 @@ B 在 Linux 验证容器（`logs/env-b.md`）用同一套矩阵、同一协议�
 
 | 评分项 | 本附录对应的可验证材料 |
 |---|---|
-| 代码质量与可复现（30%） | 一条命令流水线 `run_all.py`；独立校验门禁 `verify_results.py`；7 个脚本单测；GitHub Actions CI；跨平台复现记录 `logs/repro-b.md` 与 `results/validation_b/`；附录 B 数据表由脚本生成 |
+| 代码质量与可复现（30%） | 一条命令流水线 `run_all.py`；独立校验门禁 `verify_results.py`；7 个脚本单测；GitHub Actions CI 模板 `scripts/ci-workflow.yml`；跨平台复现记录 `logs/repro-b.md` 与 `results/validation_b/`；附录 B 数据表由脚本生成 |
 | 优化效果（35%） | 所有加速比/带宽/Roofline 数值可经 `run_all.py` 重新产出，且 `verify_results.py` 保证 CSV 自洽（正文表 4-1～4-5） |
 | 项目报告（25%） | 正文 §3.2、§5.4 与本附录、附录 B 构成“方法—数据—复现”闭环 |
 | 提交规范（10%） | 两仓提交历史、`scripts/README.md`、`docs/contributions.md`、`logs/repro-b.md` |

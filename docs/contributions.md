@@ -17,7 +17,7 @@
 | 仓库 | 角色 A | 角色 B | 合计 |
 |---|---:|---:|---:|
 | `spmvbench`（核心） | 4 | **10** | 14 |
-| `spmvbench-docs`（资料） | 11 | **15** | 26 |
+| `spmvbench-docs`（资料） | 11 | **16** | 27 |
 
 - 统计时间：2026-12-27（含本文件所在提交）；核验命令：在两个仓库分别执行 `git shortlog -sne origin/main`。
 - 核心仓 B 的 10 条 = 3 条初始脚本（生成器 / 评测 / 绘图）+ 7 条本轮新增（独立校验、一键复现、附录导出、单元测试、脚本文档、CI 工作流、忽略规则补全）。
@@ -42,7 +42,7 @@
 | 一键复现 | `run_all.py`（`build → gen → bench → plot → verify`，支持 `--quick`、`--build`、`--skip-*`、`--log`） | 核心仓 `scripts/` |
 | 附录数据导出 | `export_tables.py` 生成附录 B 完整数据表（幂等） | 核心仓 `scripts/`、资料仓 `report/appendix_data.md` |
 | 测试 | 7 个 `unittest` 用例（生成器确定性、bench 错误行、绘图、校验篡改检测、`run_all --quick` 端到端、导出幂等） | 核心仓 `scripts/tests/` |
-| CI | GitHub Actions：`make check` + 脚本单测 + 数据自洽门禁 | 核心仓 `.github/workflows/ci.yml` |
+| CI | GitHub Actions 配置：`make check` + 脚本单测 + 数据自洽门禁（模板入库，复制到 `.github/workflows/ci.yml` 即启用） | 核心仓 `scripts/ci-workflow.yml` |
 | 文档 | 脚本使用/校验/CI/排错手册；附录 A 复现手册 | `scripts/README.md`、`report/appendix_repro.md` |
 | 跨平台复现 | 在 Linux 验证环境按同协议重跑 55 次测量（55 ok / 0 error / 79.6 s），独立验证数据集 + 对比分析 | `results/validation_b/`、`logs/repro-b.md` |
 
