@@ -59,7 +59,7 @@ spmvbench-docs/
 ├── results/                   # raw.csv / summary.csv（原始测量数据，55 行正式数据）
 │   └── validation_b/          # 跨平台复现验证数据集（仅验证用，不进入正式结果）
 ├── figures/                   # 四张图（三张数据图 + 系统结构图）
-├── slides/                    # 答辩汇报.pptx（12 页）+ README 页面对照表
+├── slides/                    # 答辩汇报.pptx（12 页）+ 讲稿 + README 页面对照表
 └── report/                    # 报告草稿、终稿、复核、摘要与附录（附录 A 复现/校验手册、附录 B 完整数据表）
 ```
 

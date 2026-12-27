@@ -46,7 +46,7 @@
 | CI | GitHub Actions 配置：`make check` + 脚本单测 + 数据自洽门禁（模板入库，复制到 `.github/workflows/ci.yml` 即启用） | 核心仓 `scripts/ci-workflow.yml` |
 | 文档 | 脚本使用/校验/CI/排错手册；附录 A 复现手册 | `scripts/README.md`、`report/appendix_repro.md` |
 | 跨平台复现 | 在 Linux 验证环境按同协议重跑 55 次测量（55 ok / 0 error / 79.6 s），独立验证数据集 + 对比分析 | `results/validation_b/`、`logs/repro-b.md` |
-| 答辩演示 | 12 页答辩 PPT（学术蓝配色，含图 2-1 与图 4-1/4-2/4-3，数字全部回溯 `final_report.md` 与 `results/*.csv`）与页面对照说明 | `slides/答辩汇报.pptx`、`slides/README.md` |
+| 答辩演示 | 12 页答辩 PPT（学术蓝配色，含图 2-1 与图 4-1/4-2/4-3，数字全部回溯 `final_report.md` 与 `results/*.csv`）、页面对照说明与逐页讲稿 | `slides/答辩汇报.pptx`、`slides/README.md`、`slides/答辩讲稿.md` |
 
 ## 5. 工作时长与产出对照（自述口径，仅供参考）
 
