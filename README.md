@@ -15,7 +15,7 @@
 | C 内核、驱动、测试、构建 | 核心仓库 `include/` `src/` `tools/` `tests/` `Makefile` | L0–L3 与 L4（ELL / SELL-C / BCSR） |
 | 实验与复现脚本 | 核心仓库 `scripts/` | `gen_matrix.py`、`bench.py`、`plot_results.py`、`verify_results.py`、`run_all.py`、`export_tables.py` + `tests/test_scripts.py` + `README.md`；一条命令 `python scripts/run_all.py --build` 可复现全部数据与图 |
 | 校验与持续集成 | 核心仓库 `scripts/verify_results.py`、`scripts/ci-workflow.yml` | manifest↔raw↔summary↔figures 独立校验门禁；CI 模板覆盖 `make check`、7 个脚本单测与数据自洽检查（复制到 `.github/workflows/ci.yml` 即启用） |
-| 方案与文档 | 资料仓库 `docs/` | 选题记录、最终实施方案、数据来源 |
+| 方案与文档 | 资料仓库 `docs/` | 选题记录、最终实施方案、数据来源、分工与讨论记录 |
 | 实验日志 | 资料仓库 `logs/` | 环境快照、逐日进展 |
 | 矩阵 manifest 与原始测量数据 | 资料仓库 `data/` `results/` | `manifest.json`、`raw.csv`、`summary.csv` |
 | 图表 | 资料仓库 `figures/` | 加速比、线程扩展、Roofline |
@@ -45,7 +45,8 @@ spmvbench-docs/
 │   ├── upstream-selection.md  # 上游仓库筛选与实测记录
 │   ├── data-sources.md        # 数据与输入来源（出处、版本、许可）
 │   ├── collaboration.md       # 分工与协作约定
-│   └── contributions.md       # 分工与贡献明细（提交统计、文件归属、本轮新增工作）
+│   ├── contributions.md       # 分工与贡献明细（提交统计、文件归属、本轮新增工作）
+│   └── discussion-log.md      # 项目讨论与决策记录（13 条，按两仓提交、日志与报告整理）
 ├── logs/
 │   ├── env-a.md               # 测量机环境快照（正式数据来源）
 │   ├── env-b.md               # 角色 B 的 Linux 容器验证环境（仅脚本可移植性验证，不产生正式数据）
@@ -81,3 +82,4 @@ spmvbench-docs/
 | 复现、校验与 CI | ✅ 核心仓 `scripts/run_all.py` 一条命令流水线、`scripts/verify_results.py` 数据门禁（55 ok / 0 error / max_rel_err 1.117e-15，PASS）、7 个脚本单测、GitHub Actions CI 模板 `scripts/ci-workflow.yml`；跨平台验证见 `logs/repro-b.md` |
 | 报告附录（答辩补充） | ✅ `report/appendix_repro.md`（附录 A 复现/校验/CI 手册）、`report/appendix_data.md`（附录 B 完整 55 行数据表，由 `export_tables.py` 生成）；不改动已导出 PDF 正文 |
 | 答辩演示 PPT | ✅ `slides/答辩汇报.pptx`（12 页学术风，含图 2-1 与图 4-1/4-2/4-3，页面对照见 `slides/README.md`） |
+| 讨论与决策记录 | ✅ `docs/discussion-log.md`（时间线 + 13 条逐条记录，依据两仓 commit 与日志整理） |
