@@ -5,6 +5,8 @@
 | 文件 | 内容 |
 |---|---|
 | `final_report.md` | **终稿（按课程模板六节合并，2026-12-26）**：一、背景与选题；二、方法与系统结构；三、实验设置；四、结果与分析；五、结论；六、AI 使用说明。由 `draft_a.md` 与 `section3_6_draft.md` 合并整理，统一图号（图 2-1、图 4-1～4-3）与表号（表 2-1～2-2、表 3-1～3-4、表 4-1～4-5） |
+| `final_report.pdf` | **终稿成品 PDF（29 页，2026-12-28 由组员用 WPS 导出）**：与 `final_report.md` 正文一致，用于课程附件提交 |
+| `final_report.docx` | 上述 PDF 对应的 Word 源文件（四张图与公式均为 Word 原生对象） |
 | `draft_a.md` | 角色 A 原草稿（第 1、2、4、5 节；保留备查） |
 | `section3_6_draft.md` | 角色 B 原草稿（第 3、6 节；A 按统一测量机数据回填 v2，保留备查） |
 | `submission_box.md` | 学习通答题框填写稿：队员信息 + 仓库信息 + 终稿正文 Markdown，可直接复制 |
@@ -38,8 +40,8 @@
 
 状态：🔶 终稿 `final_report.md` 已按课程模板六节合并（2026-12-26，含图 2-1 系统结构图与全部数据表/图/分析）。已完成：成员姓名与学号已填（组长 李娴灵 2024141530093、组员 邓雅榕 2024141530099）、卷首按课程要求只写题目名称（无题目编号）；终稿已吸收组长复核的 4 处文字修正（M3 BCSR 达成率 0.603、L3@1 范围限定 M2–M5、§5.1 的 L2 对比表述、§2.2 的 L2 向量加载描述）；组长的 `review_b.md`、`abstract_b.md` 已并入本目录。
 
-**排版导出**：已按《计算机组成与体系结构》课程 Word 模板样式生成 `final_report.docx`（A4、上下左右 2.5 cm、标题黑体 20 pt、章标题黑体 16 pt、正文宋体/Times 12 pt、表格 9–9.5 pt、四张图与 110 处公式均为 Word 原生对象）并由本机 Word 2021 导出 `final_report.pdf`（28 页）；二者位于工作区 `output/co_submission/`，按课程要求 PDF 不入本仓库。
+**排版导出**：终稿按《计算机组成与体系结构》课程 Word 模板排版（A4、上下左右 2.5 cm、标题黑体 20 pt、章标题黑体 16 pt、正文宋体/Times 12 pt、表格 9–9.5 pt，四张图与公式均为 Word 原生对象）。2026-12-28 由组员更新并由 WPS 导出 `final_report.pdf`（29 页），与 `final_report.docx` 一并入库本目录；此前 2026-12-26 的 28 页版不再使用。
 
-**附录（2026-12-27 新增）**：`appendix_repro.md`（附录 A）与 `appendix_data.md`（附录 B）作为答辩/复现补充材料入库，**不改动已导出 28 页 PDF 正文**；如需并入正式 PDF，由组员按 Word 模板追加后重新导出。数据表可用 `python scripts/export_tables.py --raw ../results/raw.csv --out ../spmvbench-docs/report/appendix_data.md` 重新生成。
+**附录（2026-12-27 新增）**：`appendix_repro.md`（附录 A）与 `appendix_data.md`（附录 B）作为答辩/复现补充材料入库，**不改动已导出的 29 页 PDF 正文**；如需并入正式 PDF，由组员按 Word 模板追加后重新导出。数据表可用 `python scripts/export_tables.py --raw ../results/raw.csv --out ../spmvbench-docs/report/appendix_data.md` 重新生成。
 
-**待办**：① ~~组长确认 §6.1 中本人 AI 使用情况~~（已完成，2026-12-27）；② 将 `final_report.pdf` 作为学习通附件提交，答题框粘贴 `submission_box.md`（已填队员信息与仓库信息）。
+**待办**：① ~~组长确认 §6.1 中本人 AI 使用情况~~（已完成，2026-12-27）；② 将 `report/final_report.pdf` 作为学习通附件提交，答题框粘贴 `submission_box.md`（已填队员信息与仓库信息）。
