@@ -49,8 +49,8 @@ spmvbench-docs/
 │   └── discussion-log.md      # 项目讨论与决策记录（13 条，按两仓提交、日志与报告整理）
 ├── logs/
 │   ├── env-a.md               # 测量机环境快照（正式数据来源）
-│   ├── env-b.md               # 角色 B 的 Linux 容器验证环境（仅脚本可移植性验证，不产生正式数据）
-│   ├── bench-a.md             # M1–M5 全网格正式测量记录（A 笔记本，batch=10）
+│   ├── env-b.md               # 组长的 Linux 容器验证环境（仅脚本可移植性验证，不产生正式数据）
+│   ├── bench-a.md             # M1–M5 全网格正式测量记录（组员测量机，batch=10）
 │   ├── stream-a.md            # STREAM 带宽实测（Roofline 带宽天花板）
 │   ├── peak-a.md              # 双精度 FMA 计算峰值实测（Roofline 计算天花板）
 │   ├── isa-a.md               # L0–L4 目标文件汇编指令核验（ISA 证据）
@@ -76,10 +76,11 @@ spmvbench-docs/
 | STREAM 带宽实测（Roofline 带宽天花板） | ✅ 见 `logs/stream-a.md`：Copy 25.2 GB/s / Triad 21.4 GB/s |
 | FMA 计算峰值实测（Roofline 计算天花板） | ✅ 见 `logs/peak-a.md`：AVX2 单线程 70.4 Gflops / 24 线程约 0.91 Tflops，拐点约 36–43 flop/byte |
 | 内核 ISA 指令核验 | ✅ 见 `logs/isa-a.md`：L0 纯标量、L2/ELL/SELL 含 gather+FMA、L1/L3 仅 128-bit SLP、BCSR 无 FMA |
-| M1–M5 矩阵与 manifest | ✅ `data/manifest.json`（B 提交 `scripts/gen_matrix.py`；A 本机重生成 sha256 与 B 的 Linux 结果一致） |
-| 全网格测量与原始数据 | ✅ `results/raw.csv`、`summary.csv`：55 行，55 ok / 0 error，A 笔记本 `--warmup 5 --repeat 30 --batch 10`，记录见 `logs/bench-a.md` |
+| M1–M5 矩阵与 manifest | ✅ `data/manifest.json`（组长提交 `scripts/gen_matrix.py`；组员本机重生成 sha256 与组长的 Linux 结果一致） |
+| 全网格测量与原始数据 | ✅ `results/raw.csv`、`summary.csv`：55 行，55 ok / 0 error，组员测量机 `--warmup 5 --repeat 30 --batch 10`，记录见 `logs/bench-a.md` |
 | 图表与报告 | ✅ `figures/` 三张数据图已由本机正式数据重生成，另有系统结构图 `fig_system.png`；**终稿 `report/final_report.md` 已按课程模板六节合并**（2026-12-26）；原草稿 `draft_a.md`、`section3_6_draft.md` 保留备查。已填姓名/学号；成品 `report/final_report.pdf`（29 页）与 `report/final_report.docx` 已入库（2026-12-28 由组员重新排版、WPS 导出） |
 | 复现、校验与 CI | ✅ 核心仓 `scripts/run_all.py` 一条命令流水线、`scripts/verify_results.py` 数据门禁（55 ok / 0 error / max_rel_err 1.117e-15，PASS）、7 个脚本单测、GitHub Actions CI 模板 `scripts/ci-workflow.yml`；跨平台验证见 `logs/repro-b.md` |
 | 报告附录（答辩补充） | ✅ `report/appendix_repro.md`（附录 A 复现/校验/CI 手册）、`report/appendix_data.md`（附录 B 完整 55 行数据表，由 `export_tables.py` 生成）；不改动已导出 PDF 正文 |
 | 答辩演示 PPT | ✅ `slides/答辩汇报.pptx`（12 页学术风，含图 2-1 与图 4-1/4-2/4-3，页面对照见 `slides/README.md`） |
 | 讨论与决策记录 | ✅ `docs/discussion-log.md`（时间线 + 13 条逐条记录，依据两仓 commit 与日志整理） |
+| 分工与贡献明细 | ✅ `docs/contributions.md`（两人技术线、提交统计、文件与代码规模、本轮新增工作、工作时长对照） |
